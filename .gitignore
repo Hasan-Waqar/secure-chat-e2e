@@ -1,0 +1,18 @@
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# IDE and OS files
+.idea/
+.vscode/
+*.DS_Store
+
+# Sensitive Information - As per assignment instructions
+certs/
+*.env
+database.db
+
+# Report/Documentation files (optional, but good practice)
+*.docx
+*.pdf
