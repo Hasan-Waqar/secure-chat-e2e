@@ -16,3 +16,10 @@ database.db
 # Report/Documentation files (optional, but good practice)
 *.docx
 *.pdf
+
+# Database configuration file with secrets
+config.yaml
+
+# Runtime generated files
+session_*.txt
+session_*.json

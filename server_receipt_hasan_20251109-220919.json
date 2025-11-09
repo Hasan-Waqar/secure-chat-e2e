@@ -1,0 +1,6 @@
+{
+  "type": "receipt",
+  "peer": "server",
+  "transcript_sha256": "e4983ababf6a6e3342a02866d69334fd9961963038132a2f4bcad7a0aa9284f6",
+  "sig": "YANNVzq7XVmPd+SLmtFNWAnhxy3UAwgNO1TCqyzHF78FuzJYHJz7T2h2BQStkSPzFiwp/ao1VuqgtDVKwvFa/mdy52f/DU1eNG93wMiG4xVyZQ8iMgip3kp+nONkAhGswAaqwGlZxcAuVrc2/O/DSP2nCOvFxfbm8M4CCtkZfqV9KXzue7v0JqGuSl0jZzH1hCxW7gux4Ay9qLJ9LOMjgIeczqVo+LjNxRPumoUIu0EAPLFD2+FGA0mr6zjyLmCGhCa0Lmo4nLPn1VnpliEBXjqzO/FXqiEcaSUgwLJ5/K1YjOGievftHamrosxEXPJ25wA/9G2dU9QQq9eJCmVFKA=="
+}
