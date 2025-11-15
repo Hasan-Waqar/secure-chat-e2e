@@ -1,111 +1,191 @@
+# Secure Chat System - Information Security Assignment #2
 
-# SecureChat – Assignment #2 (CS-3002 Information Security, Fall 2025)
+**Repository Link:** [https://github.com/Hasan-Waqar/securechat-skeleton](https://github.com/Hasan-Waqar/securechat-skeleton)
 
-This repository is the **official code skeleton** for your Assignment #2.  
-You will build a **console-based, PKI-enabled Secure Chat System** in **Python**, demonstrating how cryptographic primitives combine to achieve:
+This project is a complete implementation of a secure, end-to-end encrypted client-server chat system, built as per the specifications of Assignment #2 for the Information Security course (Fall 2025).
 
-**Confidentiality, Integrity, Authenticity, and Non-Repudiation (CIANR)**.
+The system is designed from the ground up to achieve Confidentiality, Integrity, Authenticity, and Non-Repudiation (CIANR) for all communications.
 
+---
 
-## 🧩 Overview
+## Features Implemented
 
-You are provided only with the **project skeleton and file hierarchy**.  
-Each file contains docstrings and `TODO` markers describing what to implement.
+The protocol is implemented in four distinct phases, ensuring a robust security posture at every stage of communication:
 
-Your task is to:
-- Implement the **application-layer protocol**.
-- Integrate cryptographic primitives correctly to satisfy the assignment spec.
-- Produce evidence of security properties via Wireshark, replay/tamper tests, and signed session receipts.
+- **Phase 1: Control Plane (Authentication & Negotiation)**
 
-## 🏗️ Folder Structure
+  - **PKI & Mutual Authentication:** Establishes trust using a custom-built Certificate Authority (CA). Both client and server present X.509 certificates and perform mutual validation of the signature chain, expiry date, and Common Name.
+  - **Secure Credential Handling:** Transmits user registration and login credentials over a temporary, encrypted channel established with an initial Diffie-Hellman (DH) key exchange. Passwords are never sent in plaintext.
+  - **Secure Storage:** User credentials are not stored in plaintext. Passwords are run through a salted SHA-256 hash before being stored in the MySQL database.
+
+- **Phase 2: Key Agreement (Forward Secrecy)**
+
+  - **Forward Secrecy:** After a successful login, a second, completely new Diffie-Hellman exchange is performed to generate a unique, ephemeral session key for the chat itself. This ensures that even if long-term keys were compromised, past chat sessions remain confidential.
+
+- **Phase 3: Data Plane (Encrypted & Signed Messaging)**
+
+  - **Confidentiality:** All chat messages are encrypted using AES-128 in CBC mode with PKCS#7 padding.
+  - **Integrity, Authenticity & Per-Message Non-Repudiation:** Every single message is digitally signed with the sender's RSA private key. The signature is computed over a SHA-256 digest of the message metadata (sequence number, timestamp) and its ciphertext.
+  - **Replay Protection:** Messages are tagged with a strictly increasing sequence number, and the server will reject any message with an old or repeated sequence number.
+
+- **Phase 4: Tear Down (Session Non-Repudiation)**
+  - **Verifiable Session Transcript:** Both client and server maintain an append-only transcript of all message metadata exchanged during the session.
+  - **Signed Session Receipt:** At the end of the session, both parties compute a SHA-256 hash of the entire transcript and sign it with their private key, creating a `SessionReceipt`. These receipts are exchanged, providing irrefutable, cryptographic proof of the conversation's authenticity and integrity.
+
+---
+
+## Setup and Configuration
+
+### 1. Prerequisites
+
+- Python 3.8+
+- MySQL Server
+- The following Python libraries: `cryptography`, `mysql-connector-python`, `pyyaml`
+
+### 2. Installation
+
+Clone the repository and install the required Python packages.
+
+```bash
+# Clone the repository
+git clone https://github.com/Hasan-Waqar/securechat-skeleton.git
+cd securechat-skeleton
+
+# Install required Python packages from the requirements file
+pip install -r requirements.txt
 ```
-securechat-skeleton/
-├─ app/
-│  ├─ client.py              # Client workflow (plain TCP, no TLS)
-│  ├─ server.py              # Server workflow (plain TCP, no TLS)
-│  ├─ crypto/
-│  │  ├─ aes.py              # AES-128(ECB)+PKCS#7 (use cryptography lib)
-│  │  ├─ dh.py               # Classic DH helpers + key derivation
-│  │  ├─ pki.py              # X.509 validation (CA signature, validity, CN)
-│  │  └─ sign.py             # RSA SHA-256 sign/verify (PKCS#1 v1.5)
-│  ├─ common/
-│  │  ├─ protocol.py         # Pydantic message models (hello/login/msg/receipt)
-│  │  └─ utils.py            # Helpers (base64, now_ms, sha256_hex)
-│  └─ storage/
-│     ├─ db.py               # MySQL user store (salted SHA-256 passwords)
-│     └─ transcript.py       # Append-only transcript + transcript hash
-├─ scripts/
-│  ├─ gen_ca.py              # Create Root CA (RSA + self-signed X.509)
-│  └─ gen_cert.py            # Issue client/server certs signed by Root CA
-├─ tests/manual/NOTES.md     # Manual testing + Wireshark evidence checklist
-├─ certs/.keep               # Local certs/keys (gitignored)
-├─ transcripts/.keep         # Session logs (gitignored)
-├─ .env.example              # Sample configuration (no secrets)
-├─ .gitignore                # Ignore secrets, binaries, logs, and certs
-├─ requirements.txt          # Minimal dependencies
-└─ .github/workflows/ci.yml  # Compile-only sanity check (no execution)
+
+### 3. Database Setup
+
+1.  Ensure your MySQL server is running.
+2.  Connect to your local MySQL instance (e.g., via MySQL Workbench or the command line).
+3.  Execute the commands in the `schema.sql` file to create the `secure_chat` database and the `users` table.
+
+### 4. Configuration
+
+1.  In the project's root directory, there is a file named `config.yaml`.
+2.  Open `config.yaml` and enter your MySQL database credentials (host, user, password).
+
+### 5. Generate Certificates
+
+All cryptographic identities must be generated before running the application. Run the following scripts in order from the project's root directory:
+
+```bash
+# 1. Create the root Certificate Authority (CA)
+python scripts/gen_ca.py
+
+# 2. Create the server's certificate (for 'localhost')
+python scripts/gen_cert.py server localhost
+
+# 3. Create a certificate for the client user (e.g., 'hasan')
+python scripts/gen_cert.py client hasan
 ```
 
-## ⚙️ Setup Instructions
+---
 
-1. **Fork this repository** to your own GitHub account(using official nu email).  
-   All development and commits must be performed in your fork.
+## Execution Steps
 
-2. **Set up environment**:
-   ```bash
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   cp .env.example .env
-   ```
+The application must be run as a module from the project's **root directory** to ensure the Python imports work correctly.
 
-3. **Initialize MySQL** (recommended via Docker):
-   ```bash
-   docker run -d --name securechat-db        -e MYSQL_ROOT_PASSWORD=rootpass        -e MYSQL_DATABASE=securechat        -e MYSQL_USER=scuser        -e MYSQL_PASSWORD=scpass        -p 3306:3306 mysql:8
-   ```
+### 1. Start the Server
 
-4. **Create tables**:
-   ```bash
-   python -m app.storage.db --init
-   ```
+Open a terminal in the project's root directory and run:
 
-5. **Generate certificates** (after implementing the scripts):
-   ```bash
-   python scripts/gen_ca.py --name "FAST-NU Root CA"
-   python scripts/gen_cert.py --cn server.local --out certs/server
-   python scripts/gen_cert.py --cn client.local --out certs/client
-   ```
+```bash
+python -m app.server
+```
 
-6. **Run components** (after implementation):
-   ```bash
-   python -m app.server
-   # in another terminal:
-   python -m app.client
-   ```
+The server will start and display `[LISTENING] Server is listening...`.
 
-## 🚫 Important Rules
+### 2. Run the Client
 
-- **Do not use TLS/SSL or any secure-channel abstraction**  
-  (e.g., `ssl`, HTTPS, WSS, OpenSSL socket wrappers).  
-  All crypto operations must occur **explicitly** at the application layer.
+Open a **second, separate terminal** in the project's root directory and run:
 
-- You are **not required** to implement AES, RSA, or DH math, Use any of the available libraries.
-- Do **not commit secrets** (certs, private keys, salts, `.env` values).
-- Your commits must reflect progressive development — at least **10 meaningful commits**.
+```bash
+python -m app.client
+```
 
-## 🧾 Deliverables
+### 3. Using the Application
 
-When submitting on Google Classroom (GCR):
+- The client terminal will present a menu to either **(1) Register** or **(2) Login**.
+- You must first register a new user.
+- After a successful login, you will enter the chat mode.
+- Type any message and press Enter to send.
+- To end the session, type `quit` and press Enter. This will trigger the final session receipt exchange.
 
-1. A ZIP of your **GitHub fork** (repository).
-2. MySQL schema dump and a few sample records.
-3. Updated **README.md** explaining setup, usage, and test outputs.
-4. `RollNumber-FullName-Report-A02.docx`
-5. `RollNumber-FullName-TestReport-A02.docx`
+---
 
-## 🧪 Test Evidence Checklist
+## Sample Input/Output Formats
 
-✔ Wireshark capture (encrypted payloads only)  
-✔ Invalid/self-signed cert rejected (`BAD_CERT`)  
-✔ Tamper test → signature verification fails (`SIG_FAIL`)  
-✔ Replay test → rejected by seqno (`REPLAY`)  
-✔ Non-repudiation → exported transcript + signed SessionReceipt verified offline  
+### Client Execution Flow
+
+```
+Client credentials loaded.
+PHASE 1: Connecting to server at 127.0.0.1:65432...
+[CONNECTED] Connection established.
+
+Receiving and validating server certificate...
+Certificate for 'localhost' validated successfully.
+Sending client certificate...
+
+PHASE 2: Performing DH exchange for credential channel...
+Credential channel key derived successfully.
+
+--- Menu ---
+(1) Register
+(2) Login
+(q) Quit
+> 2
+Email: hasan@gmail.com
+Password:
+
+PHASE 3: Sending encrypted credentials...
+[SUCCESS] Server response: Login successful.
+
+PHASE 4: Performing DH exchange for chat session...
+Chat session established. Type 'quit' to exit.
+> hello there
+[server]: Server received: hello there
+> this is a test
+[server]: Server received: this is a test
+> quit
+
+PHASE 5: Ending session. Generating session receipt...
+Session receipt sent. Waiting for server acknowledgement...
+[INFO] Received final session receipt from server.
+Final server receipt acknowledged.
+Local transcript and receipt saved.
+[DISCONNECTED] Closing connection.
+```
+
+### Server Execution Flow
+
+```
+Server credentials loaded.
+[LISTENING] Server is listening on 127.0.0.1:65432
+[NEW CONNECTION] ('127.0.0.1', 51342) connected.
+[('127.0.0.1', 51342)] PHASE 1: Certificate Exchange...
+Certificate for 'hasan' validated successfully.
+
+[('127.0.0.1', 51342)] PHASE 2: Credential Key Exchange...
+[('127.0.0.1', 51342)] Credential channel key derived.
+
+[('127.0.0.1', 51342)] PHASE 3: Waiting for Credentials...
+[('127.0.0.1', 51342)] User 'hasan' successfully logged in.
+[('127.0.0.1', 51342)] Sent credential response.
+
+[('127.0.0.1', 51342)] PHASE 4: Chat Key Exchange for 'hasan'...
+[('127.0.0.1', 51342)] Chat session key established.
+[('127.0.0.1', 51342)] Entering chat loop for user 'hasan'.
+[('127.0.0.1', 51342)] Signature verified for client seqno 0.
+[hasan]: hello there
+[('127.0.0.1', 51342)] Signature verified for client seqno 1.
+[hasan]: this is a test
+[('127.0.0.1', 51342)] Received session receipt from client.
+[('127.0.0.1', 51342)] [SUCCESS] Client session receipt is valid.
+[('127.0.0.1', 51342)] Generating and sending server's session receipt...
+[('127.0.0.1', 51342)] Server receipt sent.
+
+[('127.0.0.1', 51342)] Final server transcript has 4 messages.
+[CONNECTION CLOSED] ('127.0.0.1', 51342) disconnected.
+```
