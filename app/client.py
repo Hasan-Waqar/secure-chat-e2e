@@ -98,7 +98,16 @@ def main():
                     transcript.append(f"{seqno}|{ts}|{ct_b64}|{utils.b64e(signature)}|{client_cert_fingerprint}")
                     chat_message = {"type": "msg", "seqno": seqno, "ts": ts, "ct": ct_b64, "sig": utils.b64e(signature)}
                     encrypted_msg = aes.encrypt(chat_session_key, json.dumps(chat_message).encode())
+                    
+                    # --- START REPLAY SIMULATION ---
+                    # Send the message normally
+                    print(f"[SIMULATION] Sending message with seqno {seqno}...")
                     s.sendall(len(encrypted_msg).to_bytes(4, 'big')); s.sendall(encrypted_msg)
+                    
+                    # Immediately send the EXACT SAME message again
+                    print(f"[SIMULATION] REPLAYING message with seqno {seqno}...")
+                    s.sendall(len(encrypted_msg).to_bytes(4, 'big')); s.sendall(encrypted_msg)
+                    # --- END REPLAY SIMULATION ---
                     seqno += 1
                 
                 print("\nPHASE 5: Ending session...")

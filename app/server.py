@@ -28,15 +28,7 @@ def chat_loop(conn, addr, username, chat_key, client_cert, transcript):
             msg_len = int.from_bytes(utils.recv_exact(conn, 4), 'big')
             encrypted_msg = utils.recv_exact(conn, msg_len)
             message = json.loads(aes.decrypt(chat_key, encrypted_msg).decode())
-
-            if message.get('type') == 'msg':
-                original_sig = message['sig']
-                # Flip the first character of the Base64 signature string
-                tampered_char = 'A' if original_sig[0] != 'A' else 'B'
-                message['sig'] = tampered_char + original_sig[1:]
-                print(f"[{addr}] [SIMULATION] Original sig starts with: {original_sig[:10]}")
-                print(f"[{addr}] [SIMULATION] Tampered sig starts with: {message['sig'][:10]}")
-                
+            
             if message.get('type') == 'receipt':
                 print(f"[{addr}] Received session receipt from client.")
                 sign.verify(client_cert.public_key(), utils.b64d(message['sig']), message['transcript_sha256'].encode())
