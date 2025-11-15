@@ -23,3 +23,5 @@ config.yaml
 # Runtime generated files
 session_*.txt
 session_*.json
+server_*.txt
+server_*.json
