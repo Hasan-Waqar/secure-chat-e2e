@@ -1,7 +1,6 @@
 # Secure Chat: End-to-End Encrypted Client-Server Messaging
 
-
-This project is a complete implementation of a secure, end-to-end encrypted client-server chat system, built as per the specifications of Assignment #2 for the Information Security course (Fall 2025).
+A secure, end-to-end encrypted client-server chat system built from the protocol up: its own certificate authority, mutual X.509 authentication, forward secrecy, and signed, replay-protected messages. Built for the Information Security course at FAST-NUCES.
 
 The system is designed from the ground up to achieve Confidentiality, Integrity, Authenticity, and Non-Repudiation (CIANR) for all communications.
 
