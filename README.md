@@ -1,12 +1,21 @@
-# Secure Chat: End-to-End Encrypted Client-Server Messaging
+<div align="center">
 
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0%3A232526%2C100%3A414345&amp;height=200&amp;section=header&amp;fontColor=ffffff&amp;animation=fadeIn&amp;text=Secure%20Chat&amp;fontSize=42&amp;fontAlignY=36&amp;desc=End-to-end%20encrypted%20messaging%2C%20built%20from%20the%20protocol%20up&amp;descSize=17&amp;descAlignY=58" alt="Secure Chat"/>
+
+<img src="https://img.shields.io/badge/PKI-own%20CA%20%C2%B7%20X.509-2ea44f?style=for-the-badge" alt="PKI: own CA · X.509"/> <img src="https://img.shields.io/badge/Forward%20secrecy-DH-1f6feb?style=for-the-badge" alt="Forward secrecy: DH"/> <img src="https://img.shields.io/badge/Messages-signed%20%C2%B7%20AES-8957e5?style=for-the-badge" alt="Messages: signed · AES"/>
+
+<img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python"/> <img src="https://img.shields.io/badge/Cryptography-2C3E50?style=flat-square" alt="Cryptography"/> <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&amp;logo=mysql&amp;logoColor=white" alt="MySQL"/>
+
+</div>
+
+---
 A secure, end-to-end encrypted client-server chat system built from the protocol up: its own certificate authority, mutual X.509 authentication, forward secrecy, and signed, replay-protected messages. Built for the Information Security course at FAST-NUCES.
 
 The system is designed from the ground up to achieve Confidentiality, Integrity, Authenticity, and Non-Repudiation (CIANR) for all communications.
 
 ---
 
-## Features Implemented
+## ✨ Features Implemented
 
 The protocol is implemented in four distinct phases, ensuring a robust security posture at every stage of communication:
 
@@ -32,7 +41,7 @@ The protocol is implemented in four distinct phases, ensuring a robust security 
 
 ---
 
-## Setup and Configuration
+## 🚀 Setup and Configuration
 
 ### 1. Prerequisites
 
@@ -81,7 +90,7 @@ python scripts/gen_cert.py client hasan
 
 ---
 
-## Execution Steps
+## ▶️ Execution Steps
 
 The application must be run as a module from the project's **root directory** to ensure the Python imports work correctly.
 
@@ -113,7 +122,7 @@ python -m app.client
 
 ---
 
-## Sample Input/Output Formats
+## 📨 Sample Input/Output Formats
 
 ### Client Execution Flow
 
@@ -187,3 +196,11 @@ Certificate for 'hasan' validated successfully.
 [('127.0.0.1', 51342)] Final server transcript has 4 messages.
 [CONNECTION CLOSED] ('127.0.0.1', 51342) disconnected.
 ```
+
+---
+
+<div align="center">
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0%3A232526%2C100%3A414345&amp;height=110&amp;section=footer&amp;fontColor=ffffff&amp;animation=fadeIn" alt="footer"/>
+
+</div>
