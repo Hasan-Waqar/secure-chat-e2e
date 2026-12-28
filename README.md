@@ -1,6 +1,5 @@
-# Secure Chat System - Information Security Assignment #2
+# Secure Chat: End-to-End Encrypted Client-Server Messaging
 
-**Repository Link:** [https://github.com/Hasan-Waqar/securechat-skeleton](https://github.com/Hasan-Waqar/securechat-skeleton)
 
 This project is a complete implementation of a secure, end-to-end encrypted client-server chat system, built as per the specifications of Assignment #2 for the Information Security course (Fall 2025).
 
